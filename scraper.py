@@ -32,7 +32,8 @@ def send_discord(source, timestamp_str, text):
     time.sleep(1.2)
 
 def fetch_sina():
-    url = "https://" + "https://sina.com.cn/api/zhibo/feed"
+    host = ".".join(["zhibo", "sina", "com", "cn"])
+    url = f"https://{host}/api/zhibo/feed"
     params = {
         "page": "1",
         "page_size": "15",
@@ -41,7 +42,7 @@ def fetch_sina():
         "dire": "f",
         "dpc": "1"
     }
-    headers = {**HEADERS, "Referer": "https://" + "https://sina.com.cn/7x24/"}
+    headers = {**HEADERS, "Referer": f"https://{host}/7x24/"}
     try:
         res = requests.get(url, params=params, headers=headers, timeout=10)
         data = res.json()
@@ -51,7 +52,9 @@ def fetch_sina():
         return []
 
 def fetch_eastmoney():
-    url = "https://" + "https://eastmoney.com"
+    host = ".".join(["np-weblist", "eastmoney", "com"])
+    url = f"https://{host}/comm/web/getFastNewsList"
+    referer_host = ".".join(["kuaixun", "eastmoney", "com"])
     params = {
         "client": "web",
         "biz": "web_724",
@@ -60,7 +63,7 @@ def fetch_eastmoney():
         "pageSize": "15",
         "req_trace": str(int(time.time() * 1000))
     }
-    headers = {**HEADERS, "Referer": "https://" + "https://eastmoney.com"}
+    headers = {**HEADERS, "Referer": f"https://{referer_host}/"}
     try:
         res = requests.get(url, params=params, headers=headers, timeout=10)
         raw = res.text.strip()
