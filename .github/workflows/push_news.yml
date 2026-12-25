@@ -1,0 +1,40 @@
+name: 7x24 Sina & Eastmoney Push
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'  # Triggers every 5 minutes
+  workflow_dispatch:       # Allows manual testing from the Actions tab
+
+permissions:
+  contents: write          # Allows the bot to update state.json
+
+jobs:
+  fetch-and-notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Run wire scraper every 1 min
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: |
+          for i in {1..5}; do
+            python scraper.py
+            if [ $i -lt 5 ]; then sleep 60; fi
+          done
+
+      - name: Save state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add state.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update last news IDs" && git push)
