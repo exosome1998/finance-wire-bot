@@ -32,7 +32,7 @@ def send_discord(source, timestamp_str, text):
     time.sleep(1.2)
 
 def fetch_sina():
-    url = "https://sina.com.cn"
+    url = "https://" + "https://sina.com.cn/api/zhibo/feed"
     params = {
         "page": "1",
         "page_size": "15",
@@ -41,7 +41,7 @@ def fetch_sina():
         "dire": "f",
         "dpc": "1"
     }
-    headers = {**HEADERS, "Referer": "https://sina.com.cn"}
+    headers = {**HEADERS, "Referer": "https://" + "https://sina.com.cn/7x24/"}
     try:
         res = requests.get(url, params=params, headers=headers, timeout=10)
         data = res.json()
@@ -51,20 +51,19 @@ def fetch_sina():
         return []
 
 def fetch_eastmoney():
-    url = "https://eastmoney.com"
+    url = "https://" + "https://eastmoney.com"
     params = {
         "client": "web",
         "biz": "web_724",
-        "fastColumn": "102",  # 102 = All 7x24 live wire news
+        "fastColumn": "102",
         "sortEnd": "",
         "pageSize": "15",
         "req_trace": str(int(time.time() * 1000))
     }
-    headers = {**HEADERS, "Referer": "https://eastmoney.com"}
+    headers = {**HEADERS, "Referer": "https://" + "https://eastmoney.com"}
     try:
         res = requests.get(url, params=params, headers=headers, timeout=10)
         raw = res.text.strip()
-        # Strip JSONP callback wrapper if returned
         if "(" in raw and raw.endswith(")"):
             raw = raw[raw.find("(") + 1 : -1]
         data = json.loads(raw)
